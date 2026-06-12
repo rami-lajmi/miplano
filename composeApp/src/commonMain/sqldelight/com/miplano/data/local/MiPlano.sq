@@ -1,0 +1,69 @@
+CREATE TABLE IF NOT EXISTS TaskEntity (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    date TEXT NOT NULL,
+    startTime TEXT,
+    endTime TEXT,
+    priority INTEGER NOT NULL DEFAULT 1,
+    categoryId INTEGER,
+    isCompleted INTEGER NOT NULL DEFAULT 0,
+    createdAt TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS CategoryEntity (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    colorHex TEXT NOT NULL,
+    icon TEXT NOT NULL DEFAULT 'circle'
+);
+
+-- ─── Task Queries ────────────────────────────────────────────────────────────
+
+getAllTasks:
+SELECT * FROM TaskEntity ORDER BY date ASC, startTime ASC;
+
+getTasksByDate:
+SELECT * FROM TaskEntity WHERE date = ? ORDER BY startTime ASC;
+
+getTasksByDateRange:
+SELECT * FROM TaskEntity WHERE date >= ? AND date <= ? ORDER BY date ASC, startTime ASC;
+
+getTaskById:
+SELECT * FROM TaskEntity WHERE id = ?;
+
+getCompletedCount:
+SELECT COUNT(*) FROM TaskEntity WHERE isCompleted = 1;
+
+getTotalCount:
+SELECT COUNT(*) FROM TaskEntity;
+
+getTodayTasks:
+SELECT * FROM TaskEntity WHERE date = ? ORDER BY startTime ASC;
+
+insertTask:
+INSERT INTO TaskEntity(title, description, date, startTime, endTime, priority, categoryId, isCompleted, createdAt)
+VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?);
+
+updateTask:
+UPDATE TaskEntity SET title = ?, description = ?, date = ?, startTime = ?, endTime = ?, priority = ?, categoryId = ? WHERE id = ?;
+
+toggleTaskCompleted:
+UPDATE TaskEntity SET isCompleted = CASE WHEN isCompleted = 0 THEN 1 ELSE 0 END WHERE id = ?;
+
+deleteTask:
+DELETE FROM TaskEntity WHERE id = ?;
+
+-- ─── Category Queries ────────────────────────────────────────────────────────
+
+getAllCategories:
+SELECT * FROM CategoryEntity ORDER BY name ASC;
+
+getCategoryById:
+SELECT * FROM CategoryEntity WHERE id = ?;
+
+insertCategory:
+INSERT INTO CategoryEntity(name, colorHex, icon) VALUES (?, ?, ?);
+
+deleteCategory:
+DELETE FROM CategoryEntity WHERE id = ?;
